@@ -43,8 +43,8 @@ npm run preview
 
 ## GitHub Pages
 
-- 預定網站：[百軌 100 Orbits](https://chenyi-yuan.github.io/100-orbits/)
-- 目標 repository：[chenyi-yuan/100-orbits](https://github.com/chenyi-yuan/100-orbits)
+- 正式網站：[百軌 100 Orbits](https://chenyi-yuan.github.io/100-orbits/)
+- 原始碼：[ChenYi-Yuan/100-orbits](https://github.com/ChenYi-Yuan/100-orbits)
 - 開站後，直接在瀏覽器選「查看範本」或「開始創造」。存檔保留在同一個瀏覽器，可用 JSON 備份。
 
 1. 在目標 repository 的 **Settings → Pages → Source** 選擇 **GitHub Actions**。
