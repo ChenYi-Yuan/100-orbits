@@ -1,0 +1,75 @@
+export type Status = 'locked' | 'available' | 'planned' | 'completed';
+export type Category = 'required' | 'elective' | 'cross';
+export type Course = {
+  id: string; title: string; credits: number; category: Category;
+  semester: number; year: number; prerequisites: string[]; status: Status;
+};
+
+export function normalize(courses: Course[]): Course[] {
+  const byId = new Map(courses.map(course => [course.id, course]));
+  const statuses = new Map<string, Status>();
+  const visiting = new Set<string>();
+  function status(id: string): Status {
+    const cached = statuses.get(id);
+    if (cached) return cached;
+    const course = byId.get(id);
+    if (!course || visiting.has(id)) return 'locked';
+    visiting.add(id);
+    const next = course.prerequisites.every(p => status(p) === 'completed')
+      ? course.status === 'locked' ? 'available' : course.status
+      : 'locked';
+    visiting.delete(id);
+    statuses.set(id, next);
+    return next;
+  }
+  return courses.map(course => ({ ...course, status: status(course.id) }));
+}
+
+const object = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+export function readCurriculum(value: unknown) {
+  const rows = Array.isArray(value) ? value : object(value) ? value.courses : null;
+  if (!Array.isArray(rows)) throw new Error('需要課程陣列或包含 courses 的物件。');
+  const courses = rows.map((row: unknown, i): Course => {
+    if (!object(row)) throw new Error(`第 ${i + 1} 筆課程格式錯誤。`);
+    const { id, title, credits, prerequisites = [], status = 'available' } = row;
+    const semester = row.semester ?? (typeof row.year === 'number' ? row.year * 2 - 1 : 1);
+    const category = ({ core: 'required', domain_a: 'elective', domain_b: 'cross', general: 'cross' } as Record<string, string>)[String(row.category)] ?? row.category;
+    if (typeof id !== 'string' || !id.trim() || typeof title !== 'string' || !title.trim()
+      || typeof credits !== 'number' || !Number.isFinite(credits) || credits < 0
+      || typeof semester !== 'number' || !Number.isInteger(semester) || semester < 1 || semester > 8
+      || (category !== 'required' && category !== 'elective' && category !== 'cross')
+      || (status !== 'locked' && status !== 'available' && status !== 'completed' && status !== 'planned')
+      || !Array.isArray(prerequisites) || !prerequisites.every((p: unknown) => typeof p === 'string')) {
+      throw new Error(`第 ${i + 1} 筆的課名、ID、分類、學分、學期、狀態或先修欄位不正確。`);
+    }
+    return { id, title, credits, semester, year: Math.ceil(semester / 2), category, status, prerequisites };
+  });
+  const byId = new Map(courses.map(course => [course.id, course]));
+  if (byId.size !== courses.length) throw new Error('課程 ID 重複。');
+  const checked = new Set<string>();
+  const visiting = new Set<string>();
+  function visit(id: string) {
+    if (checked.has(id)) return;
+    if (visiting.has(id)) throw new Error('先修關係存在循環。');
+    const course = byId.get(id);
+    if (!course) throw new Error(`找不到先修課程 ${id}。`);
+    visiting.add(id);
+    course.prerequisites.forEach(visit);
+    visiting.delete(id);
+    checked.add(id);
+  }
+  courses.forEach(course => visit(course.id));
+  return { courses: normalize(courses), title: object(value) && typeof value.title === 'string' ? value.title : undefined };
+}
+
+export function shareHash(data: {title: string; courses: Course[]}) {
+  const bytes = new TextEncoder().encode(JSON.stringify(data));
+  return '#tree=' + encodeURIComponent(btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join('')));
+}
+
+export function readShare(hash: string) {
+  const bytes = Uint8Array.from(atob(decodeURIComponent(hash.slice(6))), char => char.charCodeAt(0));
+  return readCurriculum(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
+}

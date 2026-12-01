@@ -1,0 +1,55 @@
+/* Restore layout hooks used by the existing App markup. */
+main { display: flex; flex-direction: column; height: 100dvh; }
+main > header, .header-actions, .brand, .canvas-title, .canvas-tools, .poster-top,
+.poster-header-actions, .builder-banner { display: flex; align-items: center; gap: .65rem; }
+main > header { overflow-x: auto; padding: .65rem; flex: none; white-space: nowrap; }
+.brand, .header-actions, main > header > select, main > header > button { flex: none; }
+main button, .poster-top button, .entry-card { border: 1px solid var(--border-glow); background: var(--card); border-radius: .5rem; padding: .45rem .65rem; }
+main button > svg, .course-search > svg { display: inline-block; vertical-align: middle; margin-right: .25rem; }
+main button:hover, .poster-top button:hover, .entry-card:hover { background: var(--card-hover); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; flex: 1; min-height: 0; gap: .75rem; padding: .75rem; }
+.canvas-panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.canvas-title, .canvas-tools, .builder-banner { flex-wrap: wrap; padding: .5rem; }
+.canvas-title, .builder-banner { justify-content: space-between; }
+.title-editor input { max-width: 60vw; }
+main input, main textarea, main select { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: .4rem; padding: .35rem; }
+.tree.eight { display: grid; grid-template-columns: repeat(8, minmax(10rem, 1fr)); gap: .65rem; flex: 1; min-height: 0; overflow: auto; padding: .5rem .5rem 2rem; }
+.eight .year { display: flex; flex-direction: column; align-self: start; gap: .5rem; padding-bottom: 1rem; }
+.year-label, .course { min-width: 0; }
+.year-label span, .year-label small, .course small { display: block; font-size: .65rem; color: var(--text-dim); }
+.course { text-align: left; overflow-wrap: anywhere; }
+.course em { font-size: .65rem; margin-left: .3rem; }
+.course.completed { border-color: #43edc5; }
+.course.planned { border: 1px dashed #ffbf58; }
+.course.locked, .term-dim { opacity: .6; }
+.course.dim { opacity: .3; }
+.link-source, main button.active { outline: 1px solid #a388ff; }
+.layout aside { overflow: auto; padding: .65rem; background: var(--card); }
+.radar { position: relative; display: grid; place-items: center; height: 8rem; }
+.radar svg { position: absolute; height: 100%; transform: rotate(-90deg); fill: none; stroke: var(--border-glow); stroke-width: 7; }
+.radar .ring-done { stroke: #43edc5; }
+.radar b, .radar span { display: block; text-align: center; }
+.orbit-rate, .basket, .advisor { margin: .65rem 0; }
+.bar { height: .3rem; background: var(--border); }
+.bar i { display: block; height: 100%; }
+.dot, .cat-dot { display: inline-block; width: .45rem; height: .45rem; margin-right: .25rem; border-radius: 50%; }
+.intro-overlay, .overlay, .poster-view, .starburst { position: fixed; inset: 0; }
+.intro-overlay, .overlay { z-index: 20; background: #090d16f5; overflow: auto; display: grid; place-items: center; padding: 1rem; }
+.intro-overlay { background: radial-gradient(ellipse at center, #192744, #090d16 72%); }
+.intro-content { text-align: center; }
+.intro-content h1 { font-size: clamp(2rem, 7vw, 4rem); color: #c5c8ff; }
+.intro-content > p { letter-spacing: .2em; }
+.entry-cards { display: flex; justify-content: center; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.entry-card:hover b { display: inline-block; transform: translateX(3px); }
+.modal { position: relative; width: min(40rem, 100%); max-height: 90dvh; overflow: auto; padding: 1rem; background: var(--card); border: 1px solid var(--border-glow); border-radius: .75rem; }
+.modal textarea { display: block; width: 100%; min-height: 8rem; }
+.modal .close { float: right; }
+.poster-view { z-index: 40; display: flex; flex-direction: column; gap: .5rem; padding: .75rem; overflow: auto; background: var(--bg); }
+.poster-top, .poster-header-actions { justify-content: space-between; flex-wrap: wrap; }
+.poster-view canvas { display: block; max-width: 100%; max-height: calc(100dvh - 8rem); width: auto; height: auto; object-fit: contain; margin: auto; }
+.starburst { z-index: 30; display: grid; place-items: center; pointer-events: none; text-shadow: 0 0 1rem #a388ff; }
+@media (max-width: 760px) {
+  main { height: auto; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .tree.eight { min-height: 20rem; max-height: 65dvh; }
+}
