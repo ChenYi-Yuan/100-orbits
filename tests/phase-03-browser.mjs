@@ -39,8 +39,72 @@ async function importJson(p,data,overwrite=true,legacy=false) {
   await button(p,'驗證並生成星圖').click();
   assert.equal(await p.locator('.modal').count(),0);
 }
+async function checkMechanicalTemplate() {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, reducedMotion: 'reduce' });
+  try {
+    const p = await context.newPage();
+    await p.goto(online);
+    const title = '機械工程系（智能與控制組）｜100 學分';
+    const chooseTemplate = async () => {
+      await button(p,'先探索百軌 試玩四套示範課綱').click();
+      await button(p,title).click();
+    };
+    await chooseTemplate();
+    await button(p,'跳過').click();
+    const selection = p.getByLabel('目前課綱');
+    assert.equal(await selection.inputValue(),'mech');
+    assert.equal(await selection.locator('option:checked').innerText(),title);
+    await p.getByRole('heading',{name:title,exact:true}).waitFor();
+    assert.deepEqual(await p.locator('.year-label small').allTextContents(),
+      ['0/14 CR','0/15 CR','0/16 CR','0/15 CR','0/13 CR','0/10 CR','0/11 CR','0/6 CR']);
+    await p.getByText('規劃目標與學分缺口',{exact:true}).click();
+    assert.equal(await p.getByText('課綱包含',{exact:true}).locator('..').locator('dd').innerText(),'100');
+    await p.getByText('八學期修課分析',{exact:true}).click();
+    assert.match(await p.getByRole('button',{name:'定位大三下',exact:true}).locator('..').innerText(),/含 10/);
+    const demo = JSON.parse((await save(p,'JSON')).toString());
+    assert.equal(demo.courses.length,41);
+    assert.equal(demo.courses.reduce((total,course)=>total+course.credits,0),100);
+    assert.equal(demo.goal,100);
+    await p.getByRole('button',{name:/生成專屬星圖海報/}).click();
+    assert.equal(await p.locator('.poster-view canvas').getAttribute('width'),'1600');
+    await p.getByRole('button',{name:/返回編輯星軌/}).click();
+
+    // Re-create an alpha.3 save with progress on the removed elective.
+    const oldCourse = { id:'機器動力學', title:'機器動力學', credits:2, category:'elective', semester:6, year:3, prerequisites:[], status:'completed' };
+    const oldCourses = [...demo.courses];
+    oldCourses.splice(oldCourses.findIndex(course=>course.semester===7),0,oldCourse);
+    const old = { ...demo, title:'我的機械系課綱', courses:oldCourses, goal:112 };
+    await p.evaluate(data=>{
+      localStorage.setItem('100-orbits-v05',JSON.stringify(data.courses));
+      localStorage.setItem('100-orbits-title',data.title);
+      localStorage.setItem('100-orbits-planning-goal',String(data.goal));
+    },old);
+    const storage = () => p.evaluate(()=>Object.fromEntries(Object.entries(localStorage)));
+    const before = await storage();
+    await p.reload();
+    await button(p,'繼續目前星圖').click();
+    assert.deepEqual(await storage(),before);
+    assert.equal(await done(p),'2');
+    await button(p,'返回啟動頁').click();
+    p.once('dialog',d=>d.dismiss());
+    await chooseTemplate();
+    assert.deepEqual(await storage(),before);
+    p.once('dialog',d=>d.accept());
+    await button(p,title).click();
+    assert.equal(await p.locator('.course').count(),41);
+    await tool(p,'復原上一步');
+    assert.deepEqual(JSON.parse((await save(p,'JSON')).toString()),old);
+    await importJson(p,old);
+    assert.deepEqual(JSON.parse((await save(p,'JSON')).toString()),old);
+    await p.reload();
+    await button(p,'繼續目前星圖').click();
+    assert.deepEqual(JSON.parse((await save(p,'JSON')).toString()),old);
+    console.log('PASS mechanical 100-credit demo, alpha.3 storage, overwrite confirmation, undo and 102-credit JSON');
+  } finally { await context.close(); }
+}
 let exported;
 try {
+  await checkMechanicalTemplate();
   for (const [width,height,isOffline] of [[1440,900,false],[1280,720,false],[768,1024,false],[390,844,false],[390,844,true]]) {
     const ctx=await browser.newContext({viewport:{width,height},offline:isOffline,reducedMotion:'reduce',acceptDownloads:true});
     const p=await ctx.newPage();

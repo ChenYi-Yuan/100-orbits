@@ -155,14 +155,13 @@ const mech=map(`1|物理（一）|3|R
 6|微處理機原理與實習|2|R
 6|光電工程|3|R
 6|可程式控制器與實習|2|E|順序控制原理與應用
-6|機器動力學|2|E
 7|光電檢測與實習|2|R|光電工程
 7|機電整合|3|E|自動控制
 7|機器人學|3|X|自動控制
 7|工業4.0概論|3|X
 8|電動車科技|3|X
 8|伺服控制|3|E|自動控制`);
-const templates={cs:{name:'資訊工程系｜100 學分',courses:cs},design:{name:'跨域互動設計學士學位學程｜100 學分',courses:design},scm:{name:'供應鏈管理系｜100 學分',courses:scm},mech:{name:'機械工程系（智能與控制組）｜102 學分',courses:mech}};
+const templates={cs:{name:'資訊工程系｜100 學分',courses:cs},design:{name:'跨域互動設計學士學位學程｜100 學分',courses:design},scm:{name:'供應鏈管理系｜100 學分',courses:scm},mech:{name:'機械工程系（智能與控制組）｜100 學分',courses:mech}};
 function sound(k:'ok'|'plan'|'bad'|'win'){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.connect(g);g.connect(a.destination);o.type=k==='bad'?'sawtooth':'sine';o.frequency.setValueAtTime(k==='bad'?130:k==='win'?660:k==='ok'?520:720,t);o.frequency.linearRampToValueAtTime(k==='win'?990:k==='ok'?780:560,t+.2);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.32)}catch{}}
 const GOAL_KEY = '100-orbits-planning-goal';
 function restore(): {courses: Course[]; title?: string; goal?: number} {
