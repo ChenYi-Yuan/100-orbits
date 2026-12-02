@@ -1,6 +1,6 @@
 # 百軌 100 Orbits
 
-正式站使用 **v1.1.0｜Online & Offline Edition**。`develop/v2` 是 **v2.0.0-alpha.1｜First Journey** 開發預覽。歷史版本及離線單檔請見 [GitHub Releases](https://github.com/ChenYi-Yuan/100-orbits/releases)。
+正式站使用 **v1.1.0｜Online & Offline Edition**。`develop/v2` 是 **v2.0.0-alpha.2｜Orbit Navigator** 開發預覽。歷史版本及離線單檔請見 [GitHub Releases](https://github.com/ChenYi-Yuan/100-orbits/releases)。
 
 ## 第二版新手入口
 
@@ -15,7 +15,8 @@
 - 四套內建系所星圖與八學期畫布。100 學分是專業修課規劃目標。機械工程系範本原始資料合計 102 學分。
 - DAG 擋修狀態機：完成先修自動解鎖，取消基礎課會回鎖後續節點。
 - 零成本匯入：Regex 文字快篩與 AI JSON 指令轉換。
-- Builder Mode：新增課程、雙擊改名或刪除、視覺化建立擋修連線、防止循環依賴。
+- Builder Mode：新增課程，用「編輯」改名或刪除，點兩門課設定先修，可復原最近一次修改。
+- Orbit Navigator：調整規劃目標，分開累計實得與預選，查看八學期分析及上下游先修。未來路徑試算不修改進度。
 - 專屬知識星圖：Canvas 生成個人星座海報，支援三種配色與 PNG 下載。
 
 ## 自訂背景音樂
@@ -58,7 +59,7 @@ npm run preview
 
 ## 資料保存
 
-課程、進度和課綱標題保存在當前網站的 LocalStorage。重新開啟可選「繼續目前星圖」。可下載 JSON 備份或貼回匯入，也可分享將課表包含在網址片段內的連結。跨裝置請使用 JSON 或分享網址。清除瀏覽器資料前請先備份。
+課程、進度、課綱標題和規劃目標保存在當前網站的 LocalStorage。重新開啟可選「繼續目前星圖」。可下載 JSON 備份或貼回匯入，也可分享將課表包含在網址片段內的連結。舊版未保存目標時，alpha.2 以 100 學分開始。v1.1.0 可讀取 alpha.2 課程，但再匯出會遺失規劃目標。復原與未來路徑預覽隨重新整理清除。
 
 ## GitHub Pages
 

@@ -28,7 +28,16 @@ export function normalize(courses: Course[]): Course[] {
 const object = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+export const DEFAULT_GOAL = 100;
+export const validGoal = (goal: unknown): goal is number =>
+  typeof goal === 'number' && Number.isFinite(goal) && goal > 0 && goal <= 1000;
+
 export function readCurriculum(value: unknown) {
+  if (object(value) && 'schemaVersion' in value && value.schemaVersion !== 1) {
+    throw new Error('此課綱的資料格式版本尚不支援。');
+  }
+  const goal = object(value) ? value.goal : undefined;
+  if (goal !== undefined && !validGoal(goal)) throw new Error('規劃目標須為大於 0 且不超過 1000 的數字。');
   const rows = Array.isArray(value) ? value : object(value) ? value.courses : null;
   if (!Array.isArray(rows)) throw new Error('需要課程陣列或包含 courses 的物件。');
   const courses = rows.map((row: unknown, i): Course => {
@@ -61,10 +70,11 @@ export function readCurriculum(value: unknown) {
     checked.add(id);
   }
   courses.forEach(course => visit(course.id));
-  return { courses: normalize(courses), title: object(value) && typeof value.title === 'string' ? value.title : undefined };
+  return { courses: normalize(courses), title: object(value) && typeof value.title === 'string' ? value.title : undefined,
+    ...(goal === undefined ? {} : { goal }) };
 }
 
-export function shareHash(data: {title: string; courses: Course[]}) {
+export function shareHash(data: {title: string; courses: Course[]; goal?: number; schemaVersion?: 1}) {
   const bytes = new TextEncoder().encode(JSON.stringify(data));
   return '#tree=' + encodeURIComponent(btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join('')));
 }

@@ -9,6 +9,7 @@ const browser = await chromium.launch({executablePath:'C:/Program Files/Google/C
 const button = (page, name) => page.getByRole('button',{name,exact:true});
 const online = 'http://127.0.0.1:4197/100-orbits/';
 const offline = pathToFileURL(resolve('dist-offline/100-Orbits.html')).href;
+const version = JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
 try {
   for (const [width,height,isOffline] of [[1440,900,false],[1280,720,false],[768,1024,false],[390,844,true]]) {
     const context = await browser.newContext({viewport:{width,height},offline:isOffline,acceptDownloads:true,reducedMotion:'reduce'});
@@ -18,7 +19,7 @@ try {
     page.on('pageerror',e=>errors.push(e.message));
     page.on('request',r=>{if(isOffline&&r.url().startsWith('http')) errors.push(r.url())});
     await page.goto(isOffline?offline:online);
-    assert.equal(await page.getByText('v2.0.0-alpha.1',{exact:true}).count(),1);
+    assert.equal(await page.getByText('v'+version,{exact:true}).count(),1);
     if (isOffline) assert.equal(await page.getByRole('link',{name:'下載離線版'}).count(),0);
     await button(page,'先探索百軌 試玩四套示範課綱').click();
     assert.equal(await page.locator('.template-picks button').count(),4);

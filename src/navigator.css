@@ -1,0 +1,34 @@
+.orbit-nav { display: grid; gap: .55rem; margin-block: .8rem; min-width: 0; }
+.orbit-metrics { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .45rem; }
+.orbit-metrics div { padding: .4rem; background: var(--bg); border-radius: .5rem; }
+.orbit-metrics dt,.orbit-nav small { color: var(--text-dim); font-size: .8rem; }
+.orbit-metrics dd { font-variant-numeric: tabular-nums; font-size: 1.15rem; }
+.orbit-projection progress { display: block; width: 100%; accent-color: #48d8b6; }
+.orbit-goal { display: grid; gap: .25rem; margin: .25rem 0; }
+.orbit-goal input { min-width: 0; width: 100%; }
+.orbit-terms summary,.course-inspector summary { cursor: pointer; padding: .4rem 0; }
+.orbit-terms li { padding: .38rem 0; }
+.orbit-terms small { display: block; }
+.orbit-term-bar { display: flex; height: .25rem; background: var(--border); border-radius: 1rem; overflow: hidden; }
+.orbit-term-bar i:first-child { background: #43edc5; }
+.orbit-term-bar i:nth-child(2) { background: repeating-linear-gradient(45deg,#e8b964 0 3px,#866735 3px 6px); }
+.course-inspector { padding: .65rem; background: var(--bg); border: 1px solid var(--border-glow); border-radius: .65rem; }
+.course-inspector h2,.course-inspector h3 { font-weight: 700; overflow-wrap: anywhere; }
+.course-inspector ul { display: flex; flex-wrap: wrap; gap: .3rem; }
+.course-inspector svg { display: inline; }
+.inspector-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.orbit-node > .course { width: 100%; }
+.orbit-timeline { min-width: 0; min-height: 0; flex: 1; display: flex; position: relative; overflow: hidden; }
+.orbit-dependencies { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.orbit-dependencies > path { stroke: #9ff9ee; fill: none; stroke-width: 1.5; stroke-dasharray: 4 3; opacity: .78; }
+.orbit-node-actions { display: flex; gap: .3rem; flex-wrap: wrap; padding-top: .2rem; }
+.orbit-node-role { display: block; font-size: .75rem; }
+.orbit-node.current { outline: 2px solid #b294ff; border-radius: .5rem; padding: .2rem; }
+.orbit-node.before .course { border-color: #51e3be; border-style: dashed; }
+.orbit-node.after .course { border-color: #ffd078; }
+.orbit-node.unrelated { opacity: .45; }
+.orbit-node.unrelated:hover,.orbit-node.unrelated:focus-within { opacity: 1; }
+.orbit-nav button,.orbit-node-actions button { min-height: 40px; }
+.orbit-notice { padding: .35rem .75rem; color: #82efcf; }
+main button[disabled] { opacity: .5; cursor: not-allowed; }
+.orbit-nav :focus-visible,.orbit-node :focus-visible { outline: 2px solid #78ecd2; outline-offset: 2px; }
