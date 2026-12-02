@@ -6,6 +6,17 @@
 
 - 星圖視覺更新留待 Phase 04。
 
+## v2.0.0-alpha.3｜Interface Refinement
+
+### Changed
+
+- 等高課程卡、卡內「查看更多」與桌面側欄／手機抽屜。
+- 主要工具與次要工具分組，學分分析及課程關聯按需展開。
+
+### Fixed
+
+- 修正工具列溢出、學分拆行及長課名推高卡片。
+
 ## v2.0.0-alpha.2｜Orbit Navigator
 
 ### Added

@@ -9,6 +9,18 @@ const browser = await chromium.launch({executablePath:'C:/Program Files/Google/C
 const button = (page, name) => page.getByRole('button',{name,exact:true});
 const online = 'http://127.0.0.1:4197/100-orbits/';
 const offline = pathToFileURL(resolve('dist-offline/100-Orbits.html')).href;
+async function assertCredits(page,expected) {
+  const summary=button(page,'學分總覽');
+  if(await summary.count()) await summary.click();
+  const actual=await page.locator('.radar b').innerText();
+  if(expected===undefined) assert.notEqual(actual,'0'); else assert.equal(actual,expected);
+  if(await page.getByRole('dialog',{name:'學分資訊'}).count()) await button(page,'關閉總覽').click();
+}
+async function useTool(page,name) {
+  const summary=page.getByText('更多工具',{exact:true});
+  if(await summary.count()) await summary.click();
+  await button(page,name).click();
+}
 const version = JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
 try {
   for (const [width,height,isOffline] of [[1440,900,false],[1280,720,false],[768,1024,false],[390,844,true]]) {
@@ -28,8 +40,8 @@ try {
     await button(page,'下一步').click();
     await button(page,'跳過').click();
     await page.locator('.course.available').first().click();
-    assert.notEqual(await page.locator('.radar b').innerText(),'0');
-    await page.locator('.poster-side').click();
+    await assertCredits(page);
+    await page.locator('header .poster-button').click();
     const png = page.waitForEvent('download');
     await page.getByRole('button',{name:/下載高畫質星圖/}).click();
     const image=await readFile(await (await png).path());
@@ -39,7 +51,7 @@ try {
     await page.reload();
     await button(page,'繼續目前星圖').click();
     assert.equal(await page.locator('.journey-guide').count(),0);
-    assert.notEqual(await page.locator('.radar b').innerText(),'0');
+    await assertCredits(page);
 
     await button(page,'返回啟動頁').click();
     await button(page,'帶入我的課表 一次貼上多門課，不需外部 AI').click();
@@ -58,17 +70,17 @@ try {
     assert.equal(await page.locator('.course').count(),2);
     await button(page,'編輯課綱模式').click();
     await page.locator('.course').first().click();
-    assert.equal(await page.locator('.radar b').innerText(),'3');
+    await assertCredits(page,'3');
     const json = page.waitForEvent('download');
-    await button(page,'JSON').click();
+    await useTool(page,'JSON');
     const data=await readFile(await (await json).path(),'utf8');
     assert.equal(JSON.parse(data).title,'測試課綱');
-    await button(page,'匯入課表').click();
+    await useTool(page,'匯入課表');
     await button(page,'進階：JSON 匯入').click();
     await page.getByLabel('貼上課綱 JSON').fill(data);
     page.once('dialog',dial=>dial.accept());
     await button(page,'驗證並生成星圖').click();
-    assert.equal(await page.locator('.radar b').innerText(),'3');
+    await assertCredits(page,'3');
 
     await button(page,'返回啟動頁').click();
     page.once('dialog',dial=>dial.accept());

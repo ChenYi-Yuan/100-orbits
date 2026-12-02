@@ -71,14 +71,18 @@ export function CreditNavigator({goal, summary, onGoal, onTerm}:{
       <div><dt>已修畢</dt><dd>{amount(summary.done)}</dd></div>
       <div><dt>預選規劃</dt><dd>{amount(summary.planned)}</dd></div>
       <div><dt>預計累積</dt><dd>{amount(summary.projected)}</dd></div>
-      <div><dt>目前缺口</dt><dd>{amount(summary.remaining)}</dd></div>
-      <div><dt>規劃後缺口</dt><dd>{amount(summary.projectedRemaining)}</dd></div>
-      <div><dt>課綱包含學分</dt><dd>{amount(summary.total)}</dd></div>
     </dl>
     <div className="orbit-projection">
       <span>預計達成率 {amount(summary.projectedRate)}%</span>
       <progress max={100} value={Math.min(100,summary.projectedRate)} aria-label="預計達成率" />
     </div>
+    <details className="orbit-terms">
+    <summary>規劃目標與學分缺口</summary>
+    <dl className="orbit-metrics orbit-secondary-metrics">
+      <div><dt>目前缺口</dt><dd>{amount(summary.remaining)}</dd></div>
+      <div><dt>規劃後缺口</dt><dd>{amount(summary.projectedRemaining)}</dd></div>
+      <div><dt>課綱包含</dt><dd>{amount(summary.total)}</dd></div>
+    </dl>
     <form onSubmit={update} noValidate>
       <label className="orbit-goal">專業修課規劃目標
         <input name="goal" type="number" inputMode="decimal" min="0" max="1000" step="any" key={goal} defaultValue={goal} />
@@ -86,6 +90,7 @@ export function CreditNavigator({goal, summary, onGoal, onTerm}:{
       <button type="submit">儲存目標</button>
       {error&&<p role="alert">{error}</p>}
     </form>
+    </details>
     <details className="orbit-terms">
       <summary>八學期修課分析</summary>
       <p>課綱包含的選修不等於必修負荷。預計修課學分僅計預選。</p>
@@ -100,9 +105,10 @@ export function CreditNavigator({goal, summary, onGoal, onTerm}:{
   </section>;
 }
 
-export function CourseInspector({course,graph,exploring,onExplore,onClose,onInspect,preview,onPreview}:{
+export function CourseInspector({course,graph,exploring,onExplore,onClose,onInspect,preview,onPreview,onCanvas,onEdit}:{
   course:Course; graph:ReturnType<typeof courseGraph>; exploring:boolean; onExplore:()=>void;
   onClose:()=>void; onInspect:(id:string)=>void; preview:ReadonlySet<string>; onPreview:(id:string)=>void;
+  onCanvas?:()=>void; onEdit?:()=>void;
 }) {
   const before=graph.before(course.id), after=graph.after(course.id);
   const upstream=graph.upstream(course.id), downstream=graph.downstream(course.id);
@@ -112,23 +118,22 @@ export function CourseInspector({course,graph,exploring,onExplore,onClose,onInsp
   const titles=(ids:string[])=>ids.map(id=>graph.byId.get(id)?.title??id).join('、')||'無';
   const list=(ids:string[])=>ids.length?<ul>{ids.map(id=><li key={id}>
     <button onClick={()=>onInspect(id)}>{graph.byId.get(id)?.title}</button>
-  </li>)}</ul>:<p>無</p>;
+  </li>)}</ul>:null;
   const linked = new Set([...upstream,course.id,...downstream]);
+  const indirectBefore = [...upstream].filter(id=>!before.includes(id));
+  const incomplete=before.filter(id=>graph.byId.get(id)?.status!=='completed');
   return <section className="orbit-nav course-inspector" aria-label="課程詳情">
-    <div className="inspector-heading"><h2 tabIndex={-1}>課程詳情 · {course.title}</h2><button onClick={onClose}>關閉詳情</button></div>
-    <p>{semesterLabels[course.semester-1]} · {amount(course.credits)} 學分 · {categoryLabels[course.category]} · {statusLabels[course.status]}</p>
-    <button aria-pressed={exploring} onClick={onExplore}>{exploring?'退出探索':'探索關聯'}</button>
-    {exploring&&<p>◆ 目前課程 · ← 前置 · → 後續。箭頭一律從先修指向後續課程。</p>}
-    <h3>直接先修</h3>{list(before)}
-    <p>尚未完成的必要先修：{titles(before.filter(id=>graph.byId.get(id)?.status!=='completed'))}</p>
-    <h3>直接後續</h3>{list(after)}
-    <h3>間接下游（{indirect.length}）</h3>{list(indirect)}
-    {exploring&&<details><summary>檢視關聯連線</summary><ul>{[...linked].flatMap(to=>
-      graph.before(to).filter(from=>linked.has(from)).map(from=><li key={JSON.stringify([from,to])}>
-        {titles([from])} <ArrowRight size={14} aria-label="先修指向" /> {titles([to])}
-      </li>))}</ul></details>}
-    <h3>未來路徑預覽</h3>
+    <div className="inspector-heading"><span>課程詳情</span><button onClick={onClose}>關閉詳情</button><h2 tabIndex={-1}>{course.title}</h2></div>
+    <p className="inspector-meta">{semesterLabels[course.semester-1]} · {amount(course.credits)} 學分 · {categoryLabels[course.category]} · {statusLabels[course.status]}</p>
+    <div className="inspector-actions">
+      <button aria-pressed={exploring} onClick={onExplore}>{exploring?'退出探索':'探索關聯'}</button>
+      {onCanvas&&<button onClick={onCanvas}>回畫布看關聯</button>}
+      {onEdit&&<button aria-label={`編輯 ${course.title}`} onClick={onEdit}>編輯課程</button>}
+    </div>
+    <section className="inspector-plan">
+    <h3>修課與未來路徑</h3>
     <p><strong>{labels[result.kind]}</strong></p>
+    <p>{incomplete.length?`尚未完成的必要先修：${titles(incomplete)}`:'目前沒有未完成的直接先修。'}</p>
     {!!result.planned.length&&<p>依賴預選路徑：{titles(result.planned)}</p>}
     {!!result.missing.length&&<p>尚未納入規劃：{titles(result.missing)}</p>}
     {!!result.order.length&&<p>同學期或逆序待確認：{titles(result.order)}</p>}
@@ -136,5 +141,19 @@ export function CourseInspector({course,graph,exploring,onExplore,onClose,onInsp
       {preview.has(course.id)?'移出未來路徑':'加入未來路徑'}
     </button>}
     <small>預覽暫存於本次操作，不計入學分、不解鎖課程。實際選課資格以校方規定為準。</small>
+    </section>
+    <details className="inspector-relations">
+      <summary>完整直接與間接關聯（{upstream.size+downstream.size}）</summary>
+      {linked.size===1?<p>這門課沒有已設定的先修或後續關係。</p>:<>
+        {before.length>0&&<><h3>直接先修</h3>{list(before)}</>}
+        {indirectBefore.length>0&&<><h3>間接上游</h3>{list(indirectBefore)}</>}
+        {after.length>0&&<><h3>直接後續</h3>{list(after)}</>}
+        {indirect.length>0&&<><h3>間接下游</h3>{list(indirect)}</>}
+        {exploring&&<ul className="inspector-links">{[...linked].flatMap(to=>
+          graph.before(to).filter(from=>linked.has(from)).map(from=><li key={JSON.stringify([from,to])}>
+            {titles([from])} <ArrowRight size={14} aria-label="先修指向"/> {titles([to])}
+          </li>))}</ul>}
+      </>}
+    </details>
   </section>;
 }

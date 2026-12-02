@@ -1,6 +1,6 @@
 # 百軌 100 Orbits
 
-正式站使用 **v1.1.0｜Online & Offline Edition**。`develop/v2` 是 **v2.0.0-alpha.2｜Orbit Navigator** 開發預覽。歷史版本及離線單檔請見 [GitHub Releases](https://github.com/ChenYi-Yuan/100-orbits/releases)。
+正式站使用 **v1.1.0｜Online & Offline Edition**。`develop/v2` 是 **v2.0.0-alpha.3｜Interface Refinement** 開發預覽。歷史版本及離線單檔請見 [GitHub Releases](https://github.com/ChenYi-Yuan/100-orbits/releases)。
 
 ## 第二版新手入口
 
@@ -15,7 +15,7 @@
 - 四套內建系所星圖與八學期畫布。100 學分是專業修課規劃目標。機械工程系範本原始資料合計 102 學分。
 - DAG 擋修狀態機：完成先修自動解鎖，取消基礎課會回鎖後續節點。
 - 零成本匯入：Regex 文字快篩與 AI JSON 指令轉換。
-- Builder Mode：新增課程，用「編輯」改名或刪除，點兩門課設定先修，可復原最近一次修改。
+- Builder Mode：新增課程，從卡內「查看更多」進入詳情，再用「編輯課程」改名或刪除。點兩門課可設定先修，「更多工具」可復原上一筆。
 - Orbit Navigator：調整規劃目標，分開累計實得與預選，查看八學期分析及上下游先修。未來路徑試算不修改進度。
 - 專屬知識星圖：Canvas 生成個人星座海報，支援三種配色與 PNG 下載。
 
@@ -54,7 +54,7 @@ npm run preview
 - `npm run build:offline` 產出 `dist-offline/100-Orbits.html`。在 Windows 也可執行 `build-offline.bat` 重新產生。
 - `npm run build:release` 產出完整 Pages 版本，將離線 HTML 放入 `dist/downloads/`。Pages workflow 使用這條指令。
 - 正式站首頁可點「下載離線版」，下載 [v1.1.0 單檔](https://chenyi-yuan.github.io/100-orbits/downloads/100-Orbits.html)。雙擊下載的 HTML 即可使用，無須安裝套件或啟動伺服器。本機可先執行完整發布建置，再用 `npm run preview` 驗證下載。
-- 線上與離線的存檔分開。以頂部的「JSON」匯出，再由「匯入課表 → AI JSON 匯入」貼入整份內容，即可雙向移轉課綱名稱、課程、先修關係、已修與預選狀態。
+- 線上與離線的存檔分開。從「更多工具 → JSON」匯出，再由「匯入課表 → 進階：JSON 匯入」貼入整份內容，即可移轉課綱名稱、課程、先修與修課狀態。
 - `file://` 存檔行為因瀏覽器而異。搬移 HTML 前請匯出 JSON 備份。外部 AI 轉換、背景音樂和網址分享不屬於離線功能。
 
 ## 資料保存
