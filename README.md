@@ -1,5 +1,7 @@
 # 百軌 100 Orbits
 
+穩定版 **v1.1.0｜Online & Offline Edition**。歷史版本請見 [GitHub Releases](https://github.com/ChenYi-Yuan/100-orbits/releases)。
+
 「扣掉共同必修與通識 28 學分後，剩下的 100 學分決定你是誰。」百軌把大學專業課程轉成可互動的知識星圖，讓學生用技能樹理解擋修、學分缺口與自己的修課軌跡。
 
 ## 功能亮點
@@ -32,10 +34,21 @@ npm run dev
 ```bash
 npm test
 npm run build
+npm run build:offline
+npm run build:release
 npm run preview
 ```
 
 開發與 CI 使用 Node.js 22 和 npm。React、TypeScript、Vite 與 Tailwind CSS 組成前端，Canvas 繪製星圖並匯出 PNG。網站核心免帳號、免後端、免 API Key。AI 轉換指令可自行交給外部工具，網站只在瀏覽器內驗證貼回的 JSON。
+
+## 離線版
+
+- `npm run build` 只建置線上版到 `dist/`。
+- `npm run build:offline` 產出 `dist-offline/100-Orbits.html`。在 Windows 也可執行 `build-offline.bat` 重新產生。
+- `npm run build:release` 產出完整 Pages 版本，將離線 HTML 放入 `dist/downloads/`。Pages workflow 使用這條指令。
+- Phase 01.6 發布後，可在首頁點「下載離線版」，下載路徑為 `downloads/100-Orbits.html`。雙擊下載的 HTML 即可使用，無需安裝套件或啟動伺服器。本機可先執行完整發布建置，再用 `npm run preview` 驗證下載。
+- 線上與離線的存檔分開。以頂部的「JSON」匯出，再由「匯入課表 → AI JSON 匯入」貼入整份內容，即可雙向移轉課綱名稱、課程、先修關係、已修與預選狀態。
+- `file://` 存檔行為因瀏覽器而異。搬移 HTML 前請匯出 JSON 備份。外部 AI 轉換、背景音樂和網址分享不屬於離線功能。
 
 ## 資料保存
 
