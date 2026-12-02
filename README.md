@@ -1,6 +1,12 @@
 # 百軌 100 Orbits
 
-穩定版 **v1.1.0｜Online & Offline Edition**。歷史版本請見 [GitHub Releases](https://github.com/ChenYi-Yuan/100-orbits/releases)。
+正式站使用 **v1.1.0｜Online & Offline Edition**。`develop/v2` 是 **v2.0.0-alpha.1｜First Journey** 開發預覽。歷史版本及離線單檔請見 [GitHub Releases](https://github.com/ChenYi-Yuan/100-orbits/releases)。
+
+## 第二版新手入口
+
+- **先探索百軌**：從四套示範課綱開始，試點一門已修課或開啟知識星圖。
+- **帶入我的課表**：每個學期先寫「大一上」等標題，再逐行貼上「課名,學分,分類」。預覽可逐列檢查並修正，確認後才取代星圖。亦可匯入既有 JSON 備份。
+- **從空白開始**：按學期新增課程，再自行設定先修。有效的本機存檔可從首頁繼續。
 
 「扣掉共同必修與通識 28 學分後，剩下的 100 學分決定你是誰。」百軌把大學專業課程轉成可互動的知識星圖，讓學生用技能樹理解擋修、學分缺口與自己的修課軌跡。
 
@@ -46,7 +52,7 @@ npm run preview
 - `npm run build` 只建置線上版到 `dist/`。
 - `npm run build:offline` 產出 `dist-offline/100-Orbits.html`。在 Windows 也可執行 `build-offline.bat` 重新產生。
 - `npm run build:release` 產出完整 Pages 版本，將離線 HTML 放入 `dist/downloads/`。Pages workflow 使用這條指令。
-- Phase 01.6 發布後，可在首頁點「下載離線版」，下載路徑為 `downloads/100-Orbits.html`。雙擊下載的 HTML 即可使用，無需安裝套件或啟動伺服器。本機可先執行完整發布建置，再用 `npm run preview` 驗證下載。
+- 正式站首頁可點「下載離線版」，下載 [v1.1.0 單檔](https://chenyi-yuan.github.io/100-orbits/downloads/100-Orbits.html)。雙擊下載的 HTML 即可使用，無須安裝套件或啟動伺服器。本機可先執行完整發布建置，再用 `npm run preview` 驗證下載。
 - 線上與離線的存檔分開。以頂部的「JSON」匯出，再由「匯入課表 → AI JSON 匯入」貼入整份內容，即可雙向移轉課綱名稱、課程、先修關係、已修與預選狀態。
 - `file://` 存檔行為因瀏覽器而異。搬移 HTML 前請匯出 JSON 備份。外部 AI 轉換、背景音樂和網址分享不屬於離線功能。
 
