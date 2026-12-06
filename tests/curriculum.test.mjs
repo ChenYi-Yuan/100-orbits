@@ -34,7 +34,7 @@ test('中文分享、JSON 物件、舊格式與空白星圖', () => {
 
 test('四套示範範本的 ID、分類與先修有效，八學期實際學分合計 100', () => {
   const source = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
-  const templateCode = source.slice(source.indexOf('const slug='), source.indexOf('function sound('));
+  const templateCode = source.slice(source.indexOf('const slug='), source.indexOf('const templateCourses'));
   const fixtures = Object.entries(runInNewContext(
     ts.transpile(templateCode + '\n({ cs, design, scm, mech });', { target: ts.ScriptTarget.ES2020 }),
   ));

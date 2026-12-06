@@ -1,6 +1,6 @@
 # 百軌 100 Orbits
 
-正式站使用 **v1.1.0｜Online & Offline Edition**。本機 `develop/v2` 的 **v2.0.0-beta.2｜Golden Universe** 與前一版 **Golden Atlas** 等待開發者視覺驗收。已公開版本可在 [GitHub Releases](https://github.com/ChenYi-Yuan/100-orbits/releases) 下載。
+正式站使用 **v1.1.0｜Online & Offline Edition**。本機 `develop/v2` 的 **v2.0.0-beta.3｜Golden Frequencies** 等待開發者試聽。Golden Universe 與 Golden Atlas 的既有開發提交保留，等待視覺驗收。已公開版本可在 [GitHub Releases](https://github.com/ChenYi-Yuan/100-orbits/releases) 下載。
 
 ## 第二版新手入口
 
@@ -20,7 +20,13 @@
 - Orbit Navigator：調整規劃目標，分開累計實得與預選，查看八學期分析及上下游先修。未來路徑試算不修改進度。
 - 專屬知識星圖：Golden Atlas 以深藍和香檳金呈現四年軌道，支援三種資訊密度與四種配色。海報和課程索引附頁皆可個別下載為 1600 × 1000 PNG。
 
-## 自訂背景音樂
+## 星空音樂與操作音效
+
+首頁、工作區和星圖皆有「聲音」入口。開啟後按「播放音樂」即可依畫面聆聽初始星光、沿著軌道及屬於我的宇宙。手動選曲會關閉自動場景配樂，可隨時切回。配樂和互動音效各有音量控制，也可全域靜音。
+
+首次開啟與重新整理都需手勢啟動。音量、曲目、靜音等偏好與課程資料分開保存。三首配樂由 Web Audio 即時生成，可完全離線播放。可從播放器展開「試聽互動音效」並逐項試聽。正式瀏覽器以內建音序合成，試聽 WAV 僅供本機審查。
+
+### 選用自訂線上音樂
 
 在 `src/App.tsx` 的 `CUSTOM_BGM_URL` 填入本地或部署後的 MP3 路徑，例如：
 
@@ -28,7 +34,7 @@
 const CUSTOM_BGM_URL = 'bgm.mp3';
 ```
 
-將自製音檔放在 `public/bgm.mp3`。頂部「星際 BGM」可播放或暫停，留白時使用靜音背景。節點短音效由 Web Audio API 合成。
+將自製或已取得授權的音檔放在 `public/bgm.mp3`，重新建置後，線上播放器的曲目會出現「自訂音樂」。單檔離線版使用內建生成式配樂和短音效。
 
 ## 本地啟動
 
@@ -56,7 +62,7 @@ npm run preview
 - `npm run build:release` 產出完整 Pages 版本，將離線 HTML 放入 `dist/downloads/`。Pages workflow 使用這條指令。
 - 正式站首頁可點「下載離線版」，下載 [v1.1.0 單檔](https://chenyi-yuan.github.io/100-orbits/downloads/100-Orbits.html)。雙擊下載的 HTML 即可使用，無須安裝套件或啟動伺服器。本機可先執行完整發布建置，再用 `npm run preview` 驗證下載。
 - 線上與離線的存檔分開。從「更多工具 → JSON」匯出，再由「匯入課表 → 進階：JSON 匯入」貼入整份內容，即可移轉課綱名稱、課程、先修與修課狀態。
-- `file://` 存檔行為因瀏覽器而異。搬移 HTML 前請匯出 JSON 備份。外部 AI 轉換、背景音樂和網址分享不屬於離線功能。
+- `file://` 存檔行為因瀏覽器而異。搬移 HTML 前請匯出 JSON 備份。外部 AI 轉換、自訂線上音樂及網址分享需要線上環境。
 
 ## 資料保存
 

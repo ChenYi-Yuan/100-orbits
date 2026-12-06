@@ -1,20 +1,21 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowRight, Compass, Pause, Play, Plus, ScanLine } from 'lucide-react';
 import './universe.css';
 
 const stars = [[138,352],[199,205],[263,412],[302,194],[340,296],[383,372],[421,240],[470,368],[526,214],[567,337],[595,184],[652,294],[681,369]];
 
-export function UniverseHome({ saved, blocked, version, offline, download, templates, onExplore, onImport, onCreate, onResume }: {
+export function UniverseHome({ saved, blocked, version, offline, download, templates, onExplore, onImport, onCreate, onResume, audio }: {
   saved: boolean; blocked: boolean; version: string; offline: boolean; download?: string;
   templates: { id:string; title:string }[]; onExplore: (id:string)=>void;
   onImport: ()=>void; onCreate: ()=>void; onResume: ()=>void;
+  audio: ReactNode;
 }) {
   const [entry,setEntry] = useState<'create'|'explore'|null>(null);
   const [paused,setPaused] = useState(false);
   const toggle = (next:'create'|'explore') => setEntry(entry === next ? null : next);
   return <div className="intro-overlay universe-home" inert={blocked} data-paused={paused}>
     <div className="universe-frame">
-      <header className="universe-brand"><span className="universe-mark" aria-hidden="true"/><strong>百軌 <span>100 Orbits</span></strong></header>
+      <header className="universe-brand"><div className="universe-brand-lockup"><span className="universe-mark" aria-hidden="true"/><strong>百軌 <span>100 Orbits</span></strong></div>{audio}</header>
       <section className="universe-hero" aria-labelledby="universe-title">
         <div className="universe-copy">
           <p className="universe-english">Find Your Own Universe.</p>

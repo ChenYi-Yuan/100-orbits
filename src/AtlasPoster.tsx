@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, Download, SlidersHorizontal } from 'lucide-react';
 import { ATLAS_HEIGHT, ATLAS_WIDTH, createAtlas, defaults, themes, type AtlasSettings } from './atlas-canvas';
 import type { Course } from './curriculum';
@@ -21,7 +21,10 @@ function restore(): AtlasSettings {
   } catch { return defaults; }
 }
 
-export function AtlasPoster({ courses, title, goal, onBack }: { courses: Course[]; title: string; goal: number; onBack: () => void }) {
+export function AtlasPoster({ courses, title, goal, onBack, audio, onDownload, onBirthStop }: {
+  courses: Course[]; title: string; goal: number; onBack: () => void; audio:ReactNode;
+  onDownload:()=>void; onBirthStop:()=>void;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   const [settings, setSettings] = useState(restore);
@@ -34,10 +37,12 @@ export function AtlasPoster({ courses, title, goal, onBack }: { courses: Course[
   useEffect(() => { back.current?.focus(); }, []);
   useEffect(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => { if (motion.matches) setAnimating(false); };
+    const sync = () => { if (motion.matches) stopBirth(); };
     motion.addEventListener('change', sync);
     return () => motion.removeEventListener('change', sync);
-  }, []);
+  }, [onBirthStop]);
+
+  function stopBirth() { setAnimating(false);onBirthStop(); }
 
   const config = { courses, curriculum: title, goal, settings, generated };
   useLayoutEffect(() => {
@@ -62,7 +67,7 @@ export function AtlasPoster({ courses, title, goal, onBack }: { courses: Course[
   function update(next: AtlasSettings) {
     setSettings(next);
     setPage(0);
-    setAnimating(false);
+    stopBirth();
     try { localStorage.setItem(store, JSON.stringify(next)); } catch { /* Settings still work for the open preview. */ }
   }
   function download() {
@@ -76,6 +81,7 @@ export function AtlasPoster({ courses, title, goal, onBack }: { courses: Course[
     link.href = output.toDataURL('image/png');
     link.download = page ? `100-Orbits-索引-${page}.png` : '100-Orbits-我的知識星圖.png';
     link.click();
+    onDownload();
   }
 
   return <section className="poster-view atlas-view" data-animating={animating} role="dialog" aria-modal="true" aria-label="專屬知識星圖" onKeyDown={event => {
@@ -83,7 +89,7 @@ export function AtlasPoster({ courses, title, goal, onBack }: { courses: Course[
     if (event.key !== 'Escape') return;
     event.stopPropagation();
     if (configOpen) setConfigOpen(false);
-    else if (animating) setAnimating(false);
+    else if (animating) stopBirth();
     else onBack();
   }}>
     <header className="atlas-header">
@@ -92,7 +98,8 @@ export function AtlasPoster({ courses, title, goal, onBack }: { courses: Course[
         <button type="button" ref={back} onClick={onBack}><ArrowLeft size={16}/>返回編輯星軌</button>
         <button type="button" className="atlas-download" onClick={download}><Download size={16}/>下載高畫質星圖 (PNG)</button>
         <button type="button" aria-expanded={configOpen} aria-controls="atlas-settings" onClick={() => setConfigOpen(!configOpen)}><SlidersHorizontal size={16}/>海報設定</button>
-        {animating && <button type="button" onClick={() => setAnimating(false)}>跳過動畫</button>}
+        {animating && <button type="button" onClick={stopBirth}>跳過動畫</button>}
+        {audio}
       </div>
     </header>
     {configOpen && <div className="atlas-settings" id="atlas-settings">
@@ -111,7 +118,7 @@ export function AtlasPoster({ courses, title, goal, onBack }: { courses: Course[
       </div>
     </div>}
     {pageCount > 1 && <div className="atlas-pages">
-      <label>下載頁面<select value={page} onChange={event => { setPage(Number(event.target.value)); setAnimating(false); }}>
+      <label>下載頁面<select value={page} onChange={event => { setPage(Number(event.target.value)); stopBirth(); }}>
         <option value={0}>星圖主頁</option>
         {Array.from({ length: pageCount - 1 }, (_, i) => <option key={i} value={i + 1}>課程索引 {i + 1} / {pageCount - 1}</option>)}
       </select></label>

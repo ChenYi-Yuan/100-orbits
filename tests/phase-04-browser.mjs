@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const folder = 'artifacts/phase-05/after/atlas-regression';
+const folder = process.env.ORBITS_VISUAL_OUT ?? 'artifacts/phase-05/after/atlas-regression';
 await mkdir(folder, { recursive:true });
 const server = await preview({ base:'/100-orbits/', preview:{ host:'127.0.0.1', port:0 } });
 const browser = await chromium.launch({ executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe' });

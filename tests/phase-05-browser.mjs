@@ -6,7 +6,8 @@ import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 
 const before = process.argv.includes('--before');
-const folder = `artifacts/phase-05/${before ? 'before' : 'after'}`;
+const folder = process.env.ORBITS_VISUAL_OUT ?? `artifacts/phase-05/${before ? 'before' : 'after'}`;
+const version = JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
 await mkdir(folder, { recursive: true });
 const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
 const file = pathToFileURL(resolve('dist-offline/100-Orbits.html')).href;
@@ -19,7 +20,7 @@ try {
     p.on('pageerror', error => errors.push(error.message));
     p.on('request', request => { if (/^https?:/.test(request.url())) errors.push(request.url()); });
     await p.goto(file);
-    await p.getByText(before ? 'v2.0.0-beta.1' : 'v2.0.0-beta.2',{exact:true}).waitFor();
+    await p.getByText(before ? 'v2.0.0-beta.1' : `v${version}`,{exact:true}).waitFor();
     const shot = name => p.screenshot({path:`${folder}/${width}-${name}.png`});
     if (!before) {
       const hero = p.locator('.universe-home');
