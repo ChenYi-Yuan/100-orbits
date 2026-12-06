@@ -1,6 +1,6 @@
 # 百軌 100 Orbits
 
-正式站使用 **v1.1.0｜Online & Offline Edition**。`develop/v2` 是 **v2.0.0-alpha.3｜Interface Refinement** 開發預覽。歷史版本及離線單檔請見 [GitHub Releases](https://github.com/ChenYi-Yuan/100-orbits/releases)。
+正式站使用 **v1.1.0｜Online & Offline Edition**。`develop/v2` 的 **v2.0.0-beta.1｜Golden Atlas** 開發版等待視覺驗收。歷史版本及離線單檔請見 [GitHub Releases](https://github.com/ChenYi-Yuan/100-orbits/releases)。
 
 ## 第二版新手入口
 
@@ -17,7 +17,7 @@
 - 零成本匯入：Regex 文字快篩與 AI JSON 指令轉換。
 - Builder Mode：新增課程，從卡內「查看更多」進入詳情，再用「編輯課程」改名或刪除。點兩門課可設定先修，「更多工具」可復原上一筆。
 - Orbit Navigator：調整規劃目標，分開累計實得與預選，查看八學期分析及上下游先修。未來路徑試算不修改進度。
-- 專屬知識星圖：Canvas 生成個人星座海報，支援三種配色與 PNG 下載。
+- 專屬知識星圖：Golden Atlas 以深藍和香檳金呈現四年軌道，支援三種資訊密度與四種配色。海報和課程索引附頁皆可個別下載為 1600 × 1000 PNG。
 
 ## 自訂背景音樂
 
@@ -61,6 +61,8 @@ npm run preview
 
 課程、進度、課綱標題和規劃目標保存在當前網站的 LocalStorage。重新開啟可選「繼續目前星圖」。可下載 JSON 備份或貼回匯入，也可分享將課表包含在網址片段內的連結。舊版未保存目標時，alpha.2 以 100 學分開始。v1.1.0 可讀取 alpha.2 課程，但再匯出會遺失規劃目標。復原與未來路徑預覽隨重新整理清除。
 
+海報設定也保存在目前瀏覽器。可從「海報設定」還原預設值。自訂標題、署名與學習宣言會寫入下載的 PNG，課綱 JSON 和分享網址只包含原有的課綱資料。
+
 ## GitHub Pages
 
 - 正式網站：[百軌 100 Orbits](https://chenyi-yuan.github.io/100-orbits/)
@@ -76,5 +78,5 @@ npm run preview
 ## 已知限制
 
 - 內建課綱供操作示範。實際畢業資格、課程學分與先修規定以校方公告為準。
-- 海報密集處仍可能出現長標籤交疊，規劃於星圖 2.0 改善。
+- 密集星圖的課程索引分頁輸出，每頁各下載一張 PNG。Canvas 字型隨系統可用字型而異。
 - 尚無 ESLint 設定。開發紀錄請參閱 [Phase 01 報告](docs/PHASE_01_REPORT.md) 與 [競賽路線圖](docs/COMPETITION_ROADMAP.md)。

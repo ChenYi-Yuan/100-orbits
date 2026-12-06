@@ -32,7 +32,7 @@ export function JourneyGuide({ onClose }: { onClose: () => void }) {
 
 export function trapFocus(event: KeyboardEvent<HTMLElement>) {
   if (event.key !== 'Tab') return;
-  const targets = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input, textarea, a[href], summary')]
+  const targets = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input, select, textarea, a[href], summary')]
     .filter(target=>target.getClientRects().length>0 && target.tabIndex>=0);
   const first = targets[0], last = targets[targets.length-1];
   if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
