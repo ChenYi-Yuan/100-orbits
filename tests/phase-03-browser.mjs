@@ -46,7 +46,7 @@ async function checkMechanicalTemplate() {
     await p.goto(online);
     const title = '機械工程系（智能與控制組）｜100 學分';
     const chooseTemplate = async () => {
-      await button(p,'先探索百軌 試玩四套示範課綱').click();
+      await button(p,'探索示範星圖').click();
       await button(p,title).click();
     };
     await chooseTemplate();
@@ -71,7 +71,7 @@ async function checkMechanicalTemplate() {
 
     // Re-create an alpha.3 save with progress on the removed elective.
     const oldCourse = { id:'機器動力學', title:'機器動力學', credits:2, category:'elective', semester:6, year:3, prerequisites:[], status:'completed' };
-    const oldCourses = [...demo.courses];
+    const oldCourses = demo.courses.map(({learningTrack,requirement,...course})=>course);
     oldCourses.splice(oldCourses.findIndex(course=>course.semester===7),0,oldCourse);
     const old = { ...demo, title:'我的機械系課綱', courses:oldCourses, goal:112 };
     await p.evaluate(data=>{
@@ -82,7 +82,7 @@ async function checkMechanicalTemplate() {
     const storage = () => p.evaluate(()=>Object.fromEntries(Object.entries(localStorage)));
     const before = await storage();
     await p.reload();
-    await button(p,'繼續目前星圖').click();
+    await button(p,'繼續我的星空旅程').click();
     assert.deepEqual(await storage(),before);
     assert.equal(await done(p),'2');
     await button(p,'返回啟動頁').click();
@@ -97,7 +97,7 @@ async function checkMechanicalTemplate() {
     await importJson(p,old);
     assert.deepEqual(JSON.parse((await save(p,'JSON')).toString()),old);
     await p.reload();
-    await button(p,'繼續目前星圖').click();
+    await button(p,'繼續我的星空旅程').click();
     assert.deepEqual(JSON.parse((await save(p,'JSON')).toString()),old);
     console.log('PASS mechanical 100-credit demo, alpha.3 storage, overwrite confirmation, undo and 102-credit JSON');
   } finally { await context.close(); }
@@ -114,7 +114,7 @@ try {
     p.on('request',r=>{if(isOffline&&/^https?:/.test(r.url()))errors.push(r.url())});
     await p.goto(isOffline?file:online);
     assert.equal(await p.getByText('v'+version,{exact:true}).count(),1);
-    await button(p,'先探索百軌 試玩四套示範課綱').click();
+    await button(p,'探索示範星圖').click();
     await p.locator('.template-picks button').first().click();
     await button(p,'跳過').click();
     const calc=row(p,'微積分（一）').locator('.course'), next=row(p,'微積分（二）').locator('.course');
@@ -175,18 +175,19 @@ try {
     assert.equal(data.courses.find(c=>c.title==='微積分（二）').status,'planned');
     exported=data;
     await p.reload();
-    await button(p,'繼續目前星圖').click();
+    await button(p,'繼續我的星空旅程').click();
     await openOverview(p);
     await p.getByText('規劃目標與學分缺口',{exact:true}).click();
     assert.equal(await p.getByLabel('專業修課規劃目標',{exact:true}).inputValue(),'90.5');
     assert.equal(await done(p),'3');
     await closeCompactOverview(p);
     await button(p,'查看更多：微積分（一）').click();
-    p.once('dialog',d=>{p.once('dialog',next=>next.dismiss());return d.accept('DELETE')});
     await button(p,'編輯 微積分（一）').click();
+    p.once('dialog',d=>d.dismiss());
+    await button(p,'刪除課程').click();
     assert.match(await calc.getAttribute('class'),/completed/);
-    p.once('dialog',d=>{p.once('dialog',next=>next.accept());return d.accept('DELETE')});
-    await button(p,'編輯 微積分（一）').click();
+    p.once('dialog',d=>d.accept());
+    await button(p,'刪除課程').click();
     assert.equal(await row(p,'微積分（一）').count(),0);
     await closeCompactOverview(p);
     await tool(p,'復原上一步');
@@ -213,11 +214,12 @@ try {
     await p.getByRole('button',{name:/開始創造/}).click();
     await importJson(p,exported,false,true);
     const legacy=JSON.parse((await save(p,'JSON')).toString());
-    assert.deepEqual(legacy.courses,exported.courses);
+    assert.deepEqual(legacy.courses,exported.courses.map(({learningTrack,requirement,...course})=>course));
     assert.equal(legacy.goal,undefined);
     const next=await ctx.newPage();
     await next.goto(online);
-    await button(next,'帶入我的課表 一次貼上多門課，不需外部 AI').click();
+    await button(next,await button(next,'建立新星圖').count()?'建立新星圖':'開始我的星空旅程').click();
+    await button(next,'帶入我的課表').click();
     await button(next,'進階：JSON 匯入').click();
     await next.getByLabel('貼上課綱 JSON').fill(JSON.stringify(legacy));
     await button(next,'驗證並生成星圖').click();
@@ -225,7 +227,7 @@ try {
     await next.getByText('規劃目標與學分缺口',{exact:true}).click();
     assert.equal(await next.getByLabel('專業修課規劃目標',{exact:true}).inputValue(),'100');
     assert.equal(await done(next),'3');
-    console.log('PASS v1.1.0 ←→ alpha.2: courses preserved, legacy drops goal, default 100 restored');
+    console.log('PASS v1.1.0 round trip: courses preserved, newer classification and goal fields dropped by v1.1.0');
     await ctx.close();
   }
 } finally { await browser.close(); await server.close(); }

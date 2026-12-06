@@ -33,7 +33,7 @@ try {
     await page.goto(isOffline?offline:online);
     assert.equal(await page.getByText('v'+version,{exact:true}).count(),1);
     if (isOffline) assert.equal(await page.getByRole('link',{name:'下載離線版'}).count(),0);
-    await button(page,'先探索百軌 試玩四套示範課綱').click();
+    await button(page,'探索示範星圖').click();
     assert.equal(await page.locator('.template-picks button').count(),4);
     await page.locator('.template-picks button').first().click();
     assert.equal(await page.locator('.journey-guide').isVisible(),true);
@@ -49,12 +49,13 @@ try {
     assert.equal(image.readUInt32BE(20),1000);
     await page.getByRole('button',{name:/返回編輯星軌/}).click();
     await page.reload();
-    await button(page,'繼續目前星圖').click();
+    await button(page,'繼續我的星空旅程').click();
     assert.equal(await page.locator('.journey-guide').count(),0);
     await assertCredits(page);
 
     await button(page,'返回啟動頁').click();
-    await button(page,'帶入我的課表 一次貼上多門課，不需外部 AI').click();
+    await button(page,'建立新星圖').click();
+    await button(page,'帶入我的課表').click();
     await page.getByLabel('課綱名稱（選填）').fill('測試課綱');
     const field=page.getByLabel('貼上課程文字');
     await field.fill('大一上\n程式設計，3，必修\n大一下\n資料結構,-1,專業選修');
@@ -83,8 +84,9 @@ try {
     await assertCredits(page,'3');
 
     await button(page,'返回啟動頁').click();
+    await button(page,'建立新星圖').click();
     page.once('dialog',dial=>dial.accept());
-    await button(page,'從空白開始 自行新增課程與先修').click();
+    await button(page,'從空白開始').click();
     await page.locator('.add-node').nth(0).click();
     await page.locator('.add-node').nth(1).click();
     await page.locator('.course').nth(0).click();

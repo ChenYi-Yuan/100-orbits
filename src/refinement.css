@@ -119,6 +119,47 @@ main > .orbit-toolbar {
 .workspace-panel .orbit-terms summary,.inspector-relations summary { padding: .56rem 0; font-size: .86rem; }
 .workspace-panel .orbit-projection { font-size: .8rem; color: var(--text-dim); }
 .workspace-panel .orbit-projection progress { height: .55rem; }
+
+.orbit-workspace .filter-pills button { display:inline-flex; gap:.35rem; align-items:center; }
+.requirement-filter { display:flex; align-items:center; gap:.45rem; color:#b0bed0; font-size:.8rem; }
+.requirement-filter select, .course-editor :is(input,select), .batch-scroll select {
+  background:#101a2a; color:#ede8dc; border:1px solid #3d4b60; border-radius:.32rem;
+  min-height:2rem; padding:.3rem .45rem; max-width:100%;
+}
+.orbit-workspace .orbit-node { height:112px; }
+.orbit-workspace .orbit-node > .course { grid-template-rows:minmax(0,1fr) auto auto; }
+.course-classification { display:flex; align-items:center; gap:.45rem; color:#b1bcd1; font-size:.72rem; white-space:nowrap; margin:.14rem 0 .32rem; }
+.course-classification > span + span { border-left:1px solid #3f4a5c; padding-left:.44rem; }
+.orbit-workspace .orbit-node.orbit-filtered { opacity:.48; }
+.orbit-workspace .orbit-node.orbit-filtered:hover,.orbit-workspace .orbit-node.orbit-filtered:focus-within { opacity:1; }
+.inspector-classification { display:flex; align-items:center; gap:.4rem; color:#c0cbe0; font-size:.85rem; }
+.course-editor { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.75rem; }
+.course-editor h3,.course-editor label:first-of-type,.course-editor-actions { grid-column:1/-1; }
+.course-editor label { display:grid; min-width:0; gap:.3rem; font-size:.85rem; }
+.course-editor :is(input,select) { min-width:0; width:100%; }
+.course-editor-actions { display:flex; gap:.4rem; flex-wrap:wrap; }
+.course-editor-actions button { min-height:2.5rem; }
+.credit-unit { white-space:nowrap; }
+.workspace-panel .universe-ring { height:8.1rem; margin:.65rem 0; }
+.universe-ring svg { stroke:#2c3a51; stroke-width:6; }
+.universe-ring .ring-done { stroke:#d9bf86; transition:stroke-dasharray .22s ease; }
+.universe-ring .ring-plan { stroke:#8998b0; }
+.universe-ring div { position:relative; color:#f1e5ce; }
+.universe-ring div b { font-size:1.65rem; line-height:1.1; font-variant-numeric:tabular-nums; }
+.universe-ring div span { color:#acb8cb; font-size:.75rem; margin-top:.2rem; white-space:nowrap; }
+.track-meter { height:.34rem; background:#28364b; border-radius:9px; display:flex; overflow:hidden; color:#8998b0; }
+.track-meter i { display:block; background:#d9bf86; height:100%; transition:width .22s ease; }
+.track-meter .projected-fill { background:repeating-linear-gradient(125deg,currentColor 0 2px,transparent 2px 4px); }
+.orbit-projection .track-meter { margin-top:.35rem; }
+.track-overview ul { list-style:none; padding:0; margin:.55rem 0; display:grid; gap:.7rem; }
+.track-summary { display:flex; align-items:center; justify-content:space-between; gap:.45rem; font-size:.83rem; margin-bottom:.25rem; }
+.track-summary span { display:inline-flex; align-items:center; gap:.42rem; }
+.track-summary b { font-size:.79rem; font-weight:600; white-space:nowrap; }
+.track-overview p,.requirement-overview { color:#adbbcf; font-size:.79rem; }
+.requirement-overview div { display:flex; justify-content:space-between; gap:.4rem; }
+.requirement-overview dd { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.batch-scroll select { min-width:5.8rem; }
+@media (prefers-reduced-motion:reduce) { .track-meter i,.universe-ring .ring-done { transition:none; } }
 .workspace-panel .course-inspector { padding: 0; margin: 0; background: transparent; border: 0; gap: .65rem; }
 .inspector-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
 .inspector-plan { background: var(--bg); padding: .65rem; border-radius: var(--ui-radius); display: grid; gap: .45rem; }

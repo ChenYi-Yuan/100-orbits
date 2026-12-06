@@ -1,5 +1,5 @@
 import { atlasGraph, atlasLabels, sky, skyCenter, wrapText, type Density } from './atlas-layout';
-import type { Course } from './curriculum';
+import { classification, requirementLabels, trackLabels, type Course } from './curriculum';
 
 export const ATLAS_WIDTH = 1600;
 export const ATLAS_HEIGHT = 1000;
@@ -42,7 +42,8 @@ export function createAtlas(ctx: CanvasRenderingContext2D, { courses, curriculum
     const nextColumn = () => { if (col === 1) page++; col = 1 - col; y = 245; };
     for (const { course, number } of index) {
       const prerequisites = course.prerequisites.flatMap(id => numbers.has(id) ? [padded(numbers.get(id)!)] : []);
-      const details = `${semesters[course.semester - 1]} · ${amount(course.credits)} CR · ${course.status === 'completed' ? '已修畢' : '預選'}`;
+      const {learningTrack,requirement}=classification(course);
+      const details = `${semesters[course.semester - 1]} · ${amount(course.credits)} CR · ${course.status === 'completed' ? '已修畢' : '預選'} · ${trackLabels[learningTrack]} · ${requirementLabels[requirement]}`;
       const lines = wrapText(settings.density === 'full'
         ? `${course.title}\n${details}${prerequisites.length ? ` · 先修 ${prerequisites.join('、')}` : ''}` : course.title, 595, measure);
       if (y + Math.min(lines.length, 5) * 25 + 22 > 845) nextColumn();

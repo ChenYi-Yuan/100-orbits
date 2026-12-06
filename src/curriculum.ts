@@ -1,9 +1,45 @@
 export type Status = 'locked' | 'available' | 'planned' | 'completed';
 export type Category = 'required' | 'elective' | 'cross';
+export const trackLabels = { foundation:'核心基礎', specialization:'專業深化', exploration:'跨域探索', unclassified:'待分類' } as const;
+export const trackColors = { foundation:'#b9a1ff', specialization:'#72d7bd', exploration:'#d9bf86', unclassified:'#a3aec0' } as const;
+export const requirementLabels = { required:'必修', elective:'選修', unspecified:'未指定' } as const;
+export type LearningTrack = keyof typeof trackLabels;
+export type Requirement = keyof typeof requirementLabels;
+export const tracks = Object.keys(trackLabels) as LearningTrack[];
+export const requirements = Object.keys(requirementLabels) as Requirement[];
 export type Course = {
   id: string; title: string; credits: number; category: Category;
   semester: number; year: number; prerequisites: string[]; status: Status;
+  learningTrack?: LearningTrack; requirement?: Requirement;
 };
+
+export function classification(course: Pick<Course,'category'|'learningTrack'|'requirement'>) {
+  return {
+    learningTrack: course.learningTrack ?? 'unclassified',
+    requirement: course.requirement ?? (course.category === 'cross' ? 'unspecified' : course.category),
+  } as const;
+}
+
+export function matchesClassification(course: Course, track: LearningTrack | 'all', requirement: Requirement | 'all') {
+  const current = classification(course);
+  return (track === 'all' || track === current.learningTrack) && (requirement === 'all' || requirement === current.requirement);
+}
+
+export function summarizeTracks(courses: Course[]) {
+  const byTrack = { foundation:{done:0,planned:0,total:0,count:0}, specialization:{done:0,planned:0,total:0,count:0},
+    exploration:{done:0,planned:0,total:0,count:0}, unclassified:{done:0,planned:0,total:0,count:0} };
+  const byRequirement = { required:0, elective:0, unspecified:0 };
+  for (const course of courses) {
+    const { learningTrack, requirement } = classification(course);
+    const group = byTrack[learningTrack];
+    group.count++;
+    group.total += course.credits;
+    if (course.status === 'completed') group.done += course.credits;
+    if (course.status === 'planned') group.planned += course.credits;
+    byRequirement[requirement] += course.credits;
+  }
+  return { byTrack, byRequirement };
+}
 
 export function normalize(courses: Course[]): Course[] {
   const byId = new Map(courses.map(course => [course.id, course]));
@@ -42,7 +78,7 @@ export function readCurriculum(value: unknown) {
   if (!Array.isArray(rows)) throw new Error('需要課程陣列或包含 courses 的物件。');
   const courses = rows.map((row: unknown, i): Course => {
     if (!object(row)) throw new Error(`第 ${i + 1} 筆課程格式錯誤。`);
-    const { id, title, credits, prerequisites = [], status = 'available' } = row;
+    const { id, title, credits, prerequisites = [], status = 'available', learningTrack, requirement } = row;
     const semester = row.semester ?? (typeof row.year === 'number' ? row.year * 2 - 1 : 1);
     const category = ({ core: 'required', domain_a: 'elective', domain_b: 'cross', general: 'cross' } as Record<string, string>)[String(row.category)] ?? row.category;
     if (typeof id !== 'string' || !id.trim() || typeof title !== 'string' || !title.trim()
@@ -53,7 +89,11 @@ export function readCurriculum(value: unknown) {
       || !Array.isArray(prerequisites) || !prerequisites.every((p: unknown) => typeof p === 'string')) {
       throw new Error(`第 ${i + 1} 筆的課名、ID、分類、學分、學期、狀態或先修欄位不正確。`);
     }
-    return { id, title, credits, semester, year: Math.ceil(semester / 2), category, status, prerequisites };
+    if (learningTrack !== undefined && !tracks.includes(learningTrack as LearningTrack)) throw new Error(`第 ${i + 1} 筆的學習軌道不正確。`);
+    if (requirement !== undefined && !requirements.includes(requirement as Requirement)) throw new Error(`第 ${i + 1} 筆的修課性質不正確。`);
+    return { id, title, credits, semester, year: Math.ceil(semester / 2), category, status, prerequisites,
+      ...(learningTrack === undefined ? {} : { learningTrack: learningTrack as LearningTrack }),
+      ...(requirement === undefined ? {} : { requirement: requirement as Requirement }) };
   });
   const byId = new Map(courses.map(course => [course.id, course]));
   if (byId.size !== courses.length) throw new Error('課程 ID 重複。');

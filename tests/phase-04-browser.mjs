@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const folder = 'artifacts/phase-04/after';
+const folder = 'artifacts/phase-05/after/atlas-regression';
 await mkdir(folder, { recursive:true });
 const server = await preview({ base:'/100-orbits/', preview:{ host:'127.0.0.1', port:0 } });
 const browser = await chromium.launch({ executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe' });
@@ -66,7 +66,7 @@ try {
   watch(p);
   p.on('dialog',dialog=>dialog.accept());
   await p.goto(online);
-  await click(p,/先探索百軌/);
+  await click(p,'探索示範星圖');
   await p.locator('.template-picks button').first().click();
   await click(p,'跳過');
   const samples = {};
@@ -105,7 +105,7 @@ try {
   await p.getByLabel('配色').selectOption('3');
   await closePoster(p);
   await p.reload();
-  await click(p,'繼續目前星圖');
+  await click(p,'繼續我的星空旅程');
   await openPoster(p);
   await click(p,'海報設定');
   assert.equal(await p.getByLabel('海報標題').inputValue(),'把選擇畫成星空');
@@ -121,7 +121,7 @@ try {
   const mobile = await browser.newPage({viewport:{width:390,height:844},offline:true,acceptDownloads:true,reducedMotion:'no-preference'});
   watch(mobile,true);
   await mobile.goto(pathToFileURL(resolve('dist-offline/100-Orbits.html')).href);
-  await click(mobile,/先探索百軌/);
+  await click(mobile,'探索示範星圖');
   await mobile.locator('.template-picks button').first().click();
   if (await button(mobile,'跳過').isVisible()) await click(mobile,'跳過');
   const first = mobile.locator('.course.available').first();

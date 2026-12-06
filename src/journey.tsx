@@ -1,5 +1,6 @@
 import { useState, type KeyboardEvent } from 'react';
-import { categoryLabels, semesterLabels, type parseBatch } from './batch-import';
+import { semesterLabels, type ClassificationEdits, type parseBatch } from './batch-import';
+import { classification, requirements, requirementLabels, tracks, trackLabels, type LearningTrack, type Requirement } from './curriculum';
 
 const key = '100-orbits-journey-seen';
 const steps = [
@@ -39,14 +40,22 @@ export function trapFocus(event: KeyboardEvent<HTMLElement>) {
   else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
 }
 
-export function BatchPreview({ result }: { result: ReturnType<typeof parseBatch> }) {
+export function BatchPreview({ result, edits, onEdit }: { result: ReturnType<typeof parseBatch>; edits: ClassificationEdits; onEdit: (line:number, update: ClassificationEdits[number])=>void }) {
   return <div className="preview">
     <p role="status">可匯入 {result.valid.length} 門・{result.credits} 學分{result.errors>0&&`・${result.errors} 列待修正`}</p>
     {result.rows.length ? <div className="batch-scroll" tabIndex={0} aria-label="課程預覽"><table>
-      <thead><tr><th scope="col">列</th><th scope="col">課名</th><th scope="col">學期</th><th scope="col">學分</th><th scope="col">分類</th></tr></thead>
-      <tbody>{result.rows.map(row=><tr key={row.line}><td>{row.line}</td>{row.course ? <>
-        <td>{row.course.title}</td><td>{semesterLabels[row.course.semester-1]}</td><td>{row.course.credits}</td><td>{categoryLabels[row.course.category]}</td>
-      </> : <td colSpan={4}><strong>{row.error}</strong><br/>{row.raw}</td>}</tr>)}</tbody>
+      <thead><tr><th scope="col">列</th><th scope="col">課名</th><th scope="col">學期</th><th scope="col">學分</th><th scope="col">修課性質</th><th scope="col">學習軌道</th></tr></thead>
+      <tbody>{result.rows.map(row=>{
+        const current = row.course && { ...classification(row.course), ...edits[row.line] };
+        return <tr key={row.line}><td>{row.line}</td>{row.course && current ? <>
+          <td>{row.course.title}</td><td>{semesterLabels[row.course.semester-1]}</td><td>{row.course.credits}</td>
+          <td><select aria-label={`第 ${row.line} 列修課性質`} value={current.requirement} onChange={event=>onEdit(row.line,{requirement:event.target.value as Requirement})}>
+            {requirements.map(key=><option key={key} value={key}>{requirementLabels[key]}</option>)}
+          </select></td><td><select aria-label={`第 ${row.line} 列學習軌道`} value={current.learningTrack} onChange={event=>onEdit(row.line,{learningTrack:event.target.value as LearningTrack})}>
+            {tracks.map(key=><option key={key} value={key}>{trackLabels[key]}</option>)}
+          </select></td>
+        </> : <td colSpan={5}><strong>{row.error}</strong><br/>{row.raw}</td>}</tr>;
+      })}</tbody>
     </table></div> : <small>貼上課程後，這裡會顯示學期、分類與需要修正的資料列。</small>}
   </div>;
 }

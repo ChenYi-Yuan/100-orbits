@@ -1,7 +1,7 @@
 import { useEffect, useId, useState, type FormEvent, type RefObject } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { validGoal, type Course, type Status } from './curriculum';
-import { categoryLabels, semesterLabels } from './batch-import';
+import { classification, requirements, requirementLabels, summarizeTracks, tracks, trackColors, trackLabels, validGoal, type Course, type LearningTrack, type Requirement, type Status } from './curriculum';
+import { semesterLabels } from './batch-import';
 import { assessPlan, type courseGraph, type summarize } from './navigation';
 
 export const statusLabels: Record<Status,string> = {
@@ -55,6 +55,56 @@ export function DependencyLines({ viewport, graph, linked }: {
 }
 const amount = (n: number) => new Intl.NumberFormat('zh-TW',{maximumFractionDigits:2}).format(n);
 
+export function CreditRing({done, goal, planned}: {done:number; goal:number; planned:number}) {
+  const actual = Math.min(100, done / goal * 100);
+  const pending = Math.min(100 - actual, planned / goal * 100);
+  return <div className="radar universe-ring">
+    <svg viewBox="0 0 132 132" aria-hidden="true">
+      <circle cx="66" cy="66" r="58"/>
+      <circle className="ring-plan" cx="66" cy="66" r="58" pathLength="100" strokeDasharray={`${pending} 100`} strokeDashoffset={-actual}/>
+      <circle className="ring-done" cx="66" cy="66" r="58" pathLength="100" strokeDasharray={`${actual} 100`}/>
+    </svg>
+    <div><b>{amount(done)}</b><span>/ {amount(goal)} 學分</span></div>
+  </div>;
+}
+
+export function TrackOverview({data}: {data:ReturnType<typeof summarizeTracks>}) {
+  return <details className="orbit-terms track-overview" open>
+    <summary>學習軌道分布</summary>
+    <ul>{tracks.filter(track=>track!=='unclassified'||data.byTrack[track].count>0).map(track=>{
+      const {done,planned,total,count}=data.byTrack[track];
+      const completedWidth=total?done/total*100:0;
+      const plannedWidth=total?planned/total*100:0;
+      return <li key={track}>
+        <div className="track-summary"><span><i className="dot" style={{background:trackColors[track]}}/>{trackLabels[track]}</span>
+          <b>{count?`${amount(done)} / ${amount(total)} 學分`:'尚無課程'}</b></div>
+        {count>0&&<div className="track-meter" aria-hidden="true"><i style={{width:`${completedWidth}%`,background:trackColors[track]}}/><i className="projected-fill" style={{width:`${plannedWidth}%`,color:trackColors[track]}}/></div>}
+      </li>;
+    })}</ul>
+    {data.byTrack.unclassified.count>0&&<p>待分類課程已計入課綱學分。</p>}
+    <details><summary>依修課性質查看</summary><dl className="requirement-overview">{requirements.map(type=><div key={type}><dt>{requirementLabels[type]}</dt><dd>{amount(data.byRequirement[type])} 學分</dd></div>)}</dl></details>
+  </details>;
+}
+
+export function CourseEditor({course,onSave,onDelete,onClose}: {course:Course; onSave:(course:Course)=>void; onDelete:()=>void; onClose:()=>void}) {
+  const initial = classification(course);
+  return <form className="course-editor" onSubmit={event=>{
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const title = String(data.get('title')).trim();
+    const credits = Number(data.get('credits'));
+    if (!title || !Number.isFinite(credits) || credits<0) return;
+    onSave({...course,title,credits,requirement:data.get('requirement') as Requirement,learningTrack:data.get('learningTrack') as LearningTrack});
+  }}>
+    <h3>編輯課程</h3>
+    <label>課程名稱<input name="title" autoFocus required defaultValue={course.title}/></label>
+    <label>學分<input name="credits" type="number" min="0" step="any" required defaultValue={course.credits}/></label>
+    <label>學習軌道<select aria-label="學習軌道" name="learningTrack" defaultValue={initial.learningTrack}>{tracks.map(track=><option key={track} value={track}>{trackLabels[track]}</option>)}</select></label>
+    <label>修課性質<select aria-label="修課性質" name="requirement" defaultValue={initial.requirement}>{requirements.map(type=><option key={type} value={type}>{requirementLabels[type]}</option>)}</select></label>
+    <div className="course-editor-actions"><button type="submit">儲存課程</button><button type="button" onClick={onClose}>取消編輯</button><button type="button" className="danger" onClick={onDelete}>刪除課程</button></div>
+  </form>;
+}
+
 export function CreditNavigator({goal, summary, onGoal, onTerm}:{
   goal:number; summary:ReturnType<typeof summarize>; onGoal:(n:number)=>void; onTerm:(n:number)=>void;
 }) {
@@ -74,7 +124,9 @@ export function CreditNavigator({goal, summary, onGoal, onTerm}:{
     </dl>
     <div className="orbit-projection">
       <span>預計達成率 {amount(summary.projectedRate)}%</span>
-      <progress max={100} value={Math.min(100,summary.projectedRate)} aria-label="預計達成率" />
+      <div className="track-meter" role="progressbar" aria-label="預計達成率" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100,summary.projectedRate)}>
+        <i style={{width:`${Math.min(100,summary.actualRate)}%`}}/><i className="projected-fill" style={{width:`${Math.max(0,Math.min(100,summary.projectedRate)-Math.min(100,summary.actualRate))}%`}}/>
+      </div>
     </div>
     <details className="orbit-terms">
     <summary>規劃目標與學分缺口</summary>
@@ -124,7 +176,8 @@ export function CourseInspector({course,graph,exploring,onExplore,onClose,onInsp
   const incomplete=before.filter(id=>graph.byId.get(id)?.status!=='completed');
   return <section className="orbit-nav course-inspector" aria-label="課程詳情">
     <div className="inspector-heading"><span>課程詳情</span><button onClick={onClose}>關閉詳情</button><h2 tabIndex={-1}>{course.title}</h2></div>
-    <p className="inspector-meta">{semesterLabels[course.semester-1]} · {amount(course.credits)} 學分 · {categoryLabels[course.category]} · {statusLabels[course.status]}</p>
+    <p className="inspector-meta">{semesterLabels[course.semester-1]} · <span className="credit-unit">{amount(course.credits)} 學分</span> · {statusLabels[course.status]}</p>
+    <p className="inspector-classification"><i className="dot" style={{background:trackColors[classification(course).learningTrack]}}/>{trackLabels[classification(course).learningTrack]} <span>· {requirementLabels[classification(course).requirement]}</span></p>
     <div className="inspector-actions">
       <button aria-pressed={exploring} onClick={onExplore}>{exploring?'退出探索':'探索關聯'}</button>
       {onCanvas&&<button onClick={onCanvas}>回畫布看關聯</button>}

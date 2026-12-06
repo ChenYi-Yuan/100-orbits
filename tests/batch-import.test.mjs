@@ -30,3 +30,11 @@ test('同名課程各有唯一 ID，且不補造先修關係',()=>{
   assert.equal(readCurriculum(first).courses.length,2);
   assert.ok(first.every(c=>c.prerequisites.length===0&&c.status==='available'));
 });
+
+test('四欄格式與舊格式可混用，預覽可獨立覆寫兩個維度',()=>{
+  const input='大二上\n互動工程,2,必修,跨域探索\n實作,1,跨域與實務';
+  const [modern,legacy]=createBatch(input,{2:{requirement:'elective'},3:{learningTrack:'specialization'}});
+  assert.deepEqual([modern.category,modern.requirement,modern.learningTrack],['required','elective','exploration']);
+  assert.deepEqual([legacy.category,legacy.requirement,legacy.learningTrack],['cross',undefined,'specialization']);
+  assert.equal(parseBatch('課程,3,必修,不存在').errors,1);
+});
