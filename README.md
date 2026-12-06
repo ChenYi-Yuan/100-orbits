@@ -1,6 +1,10 @@
 # 百軌 100 Orbits
 
-正式站使用 **v1.1.0｜Online & Offline Edition**。本機 `develop/v2` 的 **v2.0.0-beta.3｜Golden Frequencies** 等待開發者試聽。Golden Universe 與 Golden Atlas 的既有開發提交保留，等待視覺驗收。已公開版本可在 [GitHub Releases](https://github.com/ChenYi-Yuan/100-orbits/releases) 下載。
+**FEATURE FREEZE · PUBLIC BETA TESTING**
+
+GitHub Pages 的公開測試版為 **v2.0.0-beta.3｜Golden Frequencies**。可直接使用 [公開測試網站](https://chenyi-yuan.github.io/100-orbits/) 或下載 [單檔離線版](https://chenyi-yuan.github.io/100-orbits/downloads/100-Orbits.html)。最新穩定 Release 仍為 **v1.1.0｜Online & Offline Edition**。各版本見 [GitHub Releases](https://github.com/ChenYi-Yuan/100-orbits/releases)。
+
+歡迎分享使用情境或改善建議。請從 [GitHub Issues](https://github.com/ChenYi-Yuan/100-orbits/issues) 提出回饋，課表、成績或個人資料請只留在自己的瀏覽器。開發狀態與回饋紀錄見 [公開測試報告](docs/PUBLIC_BETA_REPORT.md) 與 [使用者回饋](docs/USER_FEEDBACK.md)。
 
 ## 第二版新手入口
 
@@ -60,7 +64,7 @@ npm run preview
 - `npm run build` 只建置線上版到 `dist/`。
 - `npm run build:offline` 產出 `dist-offline/100-Orbits.html`。在 Windows 也可執行 `build-offline.bat` 重新產生。
 - `npm run build:release` 產出完整 Pages 版本，將離線 HTML 放入 `dist/downloads/`。Pages workflow 使用這條指令。
-- 正式站首頁可點「下載離線版」，下載 [v1.1.0 單檔](https://chenyi-yuan.github.io/100-orbits/downloads/100-Orbits.html)。雙擊下載的 HTML 即可使用，無須安裝套件或啟動伺服器。本機可先執行完整發布建置，再用 `npm run preview` 驗證下載。
+- 公開測試網站首頁可點「下載離線版」取得 beta.3 單檔。雙擊下載的 HTML 即可使用，無須安裝套件或啟動伺服器。本機可先執行完整發布建置，再用 `npm run preview` 驗證下載。
 - 線上與離線的存檔分開。從「更多工具 → JSON」匯出，再由「匯入課表 → 進階：JSON 匯入」貼入整份內容，即可移轉課綱名稱、課程、先修與修課狀態。
 - `file://` 存檔行為因瀏覽器而異。搬移 HTML 前請匯出 JSON 備份。外部 AI 轉換、自訂線上音樂及網址分享需要線上環境。
 

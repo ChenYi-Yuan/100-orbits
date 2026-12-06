@@ -64,7 +64,10 @@ export function UniverseHome({ saved, blocked, version, offline, download, templ
       <footer className="universe-footer">
         <p>讓每一個焦慮的大學生，都找到自己的星空。</p>
         <div><details><summary>使用與保存</summary><p>免登入、免費使用。課表存在目前瀏覽器，請定期匯出 JSON 備份。線上與離線存檔各自保存。示範課綱僅供規劃，畢業資格以校方公告為準。{offline&&'搬移離線 HTML 前請先備份。'}</p></details>
-          {download&&<a href={download} download="100-Orbits.html"><ArrowDown size={14}/>下載離線版</a>}<small>v{version}</small></div>
+          {download&&<a href={download} download="100-Orbits.html"><ArrowDown size={14}/>下載離線版</a>}<small>v{version}</small>
+          <span className="public-beta" title="目前為公開測試版本，歡迎提供使用心得與改善建議。">Public Beta｜公開測試版</span>
+        </div>
+        <p className="public-beta-note">目前為公開測試版本，歡迎提供使用心得與改善建議。</p>
       </footer>
     </div>
   </div>;

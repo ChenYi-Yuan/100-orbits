@@ -37,6 +37,9 @@
 .universe-footer details p { line-height:1.65; margin-top:.4rem; }
 .universe-footer a { display:inline-flex; align-items:center; gap:.2rem; color:#d9bf86; }
 .universe-footer small { font-size:inherit; }
+.public-beta { color:#d9bf86; white-space:nowrap; }
+.universe-footer .public-beta-note { flex-basis:100%; text-align:right; }
+@media (max-width: 850px) { .universe-footer .public-beta-note { text-align:left; } }
 @media (max-width: 850px) {
   .universe-hero { grid-template-columns:minmax(0,1fr); gap:.45rem; padding-block:clamp(1.7rem,4vh,3rem) 1rem; }
   .universe-copy h1 { font-size:clamp(2.5rem,8.5vw,4.7rem); }
